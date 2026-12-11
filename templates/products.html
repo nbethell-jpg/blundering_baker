@@ -1,0 +1,33 @@
+{%extends "base.html"%}
+{%block content%}
+<h1>Our Products</h1>
+    <nav class ="link">
+        <ul>
+        <li><a href="{{ url_for('add_product_route') }}">Add Product</a></li>
+        <li><a href="{{url_for('add_product_route')}}">Remove Product</a></li>
+        <li><a href="{{url_for('add_product_route')}}">Update Product</a></li>
+        </ul>
+    </nav>
+<div class ="products-table">
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Product</th>
+            <th>Description</th>
+            <th>Daily Sales</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in product%}
+        <tr>
+            <td>{{p.product_id}}</td>
+            <td>{{p.name}}</td>
+            <td>{{p.description}}</td>
+            <td>{{p.daily_sales}}</td>
+        </tr>
+        {%endfor%}
+    </tbody>
+</table>
+</div>
+{%endblock%}

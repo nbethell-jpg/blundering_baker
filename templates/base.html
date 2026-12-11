@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Blundering Baker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>Blundering Baker</h1>
+        <h2>Bakery Management System</h2>
+    </header>
+
+    <nav class ="navtop">
+        <ul>
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('products') }}">Products</a></li>
+        <li><a href="{{ url_for('ingredients') }}">Ingredients</a></li>
+        <li><a href="{{ url_for('suppliers') }}">Suppliers</a></li>
+        <li><a href="{{ url_for('about') }}">About</a></li>
+        <li></ul>
+    </nav class>
+    <main>
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="error">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>Blundering Baker &copy; 2026</p>
+    </footer>
+
+</body>
+</html>

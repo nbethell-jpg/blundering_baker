@@ -1,0 +1,15 @@
+{% extends "base.html"%}
+{%block content%}
+<body>
+    <main>
+        <h1>Welcome to the {{name}}</h1>
+
+        <p>Bakery Management System</p><br\>
+        {% for item in ingredients %}
+        <ul>{{ item }} </ul>
+        {% endfor %}
+    </main>
+</body>
+
+</html>
+{%endblock%}

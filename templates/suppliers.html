@@ -1,0 +1,46 @@
+{%extends "base.html"%}
+{%block content%}
+<h1>Suppliers</h1>
+<div class ="supplier-table">
+    <nav class ="link">
+        <ul>
+        <li><a href="{{ url_for('add_supplier_route') }}">Add Supplier</a></li>
+        <li><a href="{{url_for('add_product_route')}}">Remove Ingredient</a></li>
+        <li><a href="{{url_for('add_product_route')}}">Update Ingredient</a></li>
+        <li><a href="{{url_for('add_product_route')}}">Re-order List</a></li>    
+        </ul>
+    </nav>    
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+            <th>Lead Time</th>
+            <th>Number</th>
+            <th>Address Line 1</th>
+            <th>Address Line 2</th>
+            <th>County</th>
+            <th>Post Code</th>
+            <th>Edit</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in suppliers %}
+        <tr>
+        <td>{{s.name}}</td>
+        <td>{{s.email}}</td>
+        <td>{{s.phone_number}}</td>
+        <td>{{s.order_lead_time}} days</td>
+        <td>{{s.house_number}}</td>
+        <td>{{s.address_line_1}}</td>
+        <td>{{s.address_line_2}}</td>
+        <td>{{s.county}}</td>
+        <td>{{s.post_code}}</td>
+        <td><a href="{{url_for('edit_supplier',supplier_id=s.supplier_id)}}" class="edit-button">Edit</a></td>
+        </tr>
+        {%endfor%}
+    </tbody>
+</table>
+</div>
+{%endblock%}

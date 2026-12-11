@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{%block content %}
+<h1>Ingredient Inventory</h1>
+    <nav class ="link">
+        <ul>
+        <li><a href="{{ url_for('add_product_route') }}">Add Ingredient</a></li>
+        <li><a href="{{url_for('add_product_route')}}">Remove Ingredient</a></li>
+        <li><a href="{{url_for('add_product_route')}}">Update Ingredient</a></li>
+        <li><a href="{{url_for('add_product_route')}}">Re-order List</a></li>    
+        </ul>
+    </nav>
+<div class = "ingredient-table">
+<table>
+    <thead>
+        <tr>
+            <th>Ingredient</th>
+            <th>Current Stock (g)</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for ingredient in ingredients %}
+        <tr>
+            <td>{{ ingredient.name }}</td>
+            <td>{{ ingredient.current_stock }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
