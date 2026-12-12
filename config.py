@@ -4,6 +4,7 @@ DB_CONFIG = {
     "password": "NbethellProject#01",
     "database": "bakery"
 }
+SECRET_KEY = "17bc740f350666e17b74ac86f318d2a58c80234730a993f6bb8c2318d4344e96"
 
 # we use this to provide the connection details, we retrieve the variable elsewhere
 # like the database.py to provide the connection details. it saves us having to 

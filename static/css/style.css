@@ -59,6 +59,12 @@ main {
 
 
 /* Tables */
+table {
+    width: 100%;
+    table-layout:auto;
+    border-collapse: collapse;
+    background-color: white;
+}
 .products-table{
     max-width: 800px;
     overflow-x:auto;
@@ -75,12 +81,13 @@ main {
     overflow-x:auto;
     margin:0 auto;
 }
-table {
-    width: 100%;
-    table-layout:auto;
-    border-collapse: collapse;
-    background-color: white;
+.edit-supplier-table{
+    max-width:800px;
+    overflow-x:auto;
+    margin:0 auto;
 }
+
+
 
 th, td {
     padding: 12px;
@@ -96,6 +103,12 @@ th {
 
 tbody tr:hover {
     background-color: #f5f5f5;
+}
+
+td input, td textarea {
+    width: 100%;
+    box-sizing:border-box;
+    font:inherit;
 }
 
 /* edit button */
@@ -114,38 +127,7 @@ tbody tr:hover {
     background-color: #1c5b69;
     border-color: #123C45;
 }
-/*forms */
 
-form {
-    display:flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items:center;
-}
-
-input, textarea{
-    width:50%;
-    margin-bottom:1em
-}
-
-.product_name{
-    height:4em,
-}
-input {
-    width:50%
-
-}
-.input_one{
-    height:2em;
-}
-
-.input_five{
-    height:5em
-}
-
-label{
-    margin-top:5px
-}
 
 .error {
     display:flex;
@@ -157,11 +139,14 @@ label{
 /* submit button */
 
 button{
-    display:flex;
+    display:block;
     justify-content: center;
-    margin:10px
+    margin:10px auto;
+    font: inherit;
+    padding:8px;
+    border-radius: 8px;
+    
 }
-
 
 /* inter page Buttons */
 

@@ -9,6 +9,14 @@ def get_connection():
     connection = mysql.connector.connect(**DB_CONFIG)
     return connection
 
+# The below functions get the info from our tables.
+# connection is calling our get_connection funtion above to connect to the databse.
+# cursor allows python to execute sql to the database with (dictionary=TRUE) telling
+# cursor to return the values as a dictionary rather than a tuple and cursor.execute
+# tells it to execute the following sql.
+# we then store the values in our variable (=cursor.fetchall()) and return it
+# we must then close both the cursor and the connection and it should be done in this order
+
 def get_ingredients():
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
@@ -35,6 +43,12 @@ def get_suppliers():
     cursor.close()
     connection.close()
     return suppliers
+
+#these are called in our app.py file, feeding values into them
+# we use %s so to prevent sql injections
+#the values we store in the values varialve are fed into the %s in the order in 
+# which they are stored
+#connection.commit is required to save the changes as tehy are not stored automatically.
 
 def add_product(product_name, product_description, product_sales):
     connection = get_connection()
@@ -87,6 +101,26 @@ def add_supplier(supplier_name,
     cursor.close()
     connection.close()
 
+def add_ingredient(ingredient_name,
+                   ingredient_stock):
+    connection =get_connection()
+    cursor = connection.cursor()
+    sql ="""
+        INSERT INTO ingredient
+        (name,
+        current_stock)
+        VALUES (%s,%s)
+        """
+    values = (ingredient_name,
+              ingredient_stock)
+    cursor.execute(sql,values)
+    connection.commit()
+    cursor.close()
+    connection.close()
+
+# This gets our single supplier information for editing, same as above but you can see its
+# cursor.fetchone()
+
 def get_supplier_edit(supplier_id):
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
@@ -98,6 +132,22 @@ def get_supplier_edit(supplier_id):
     connection.close()
     return supplier
 
+
+# updates is a dictionary so,
+# we must convert the values to a tupple as that is how the mysql connecter.
+# read them to be input into the values (%s).
+# the updates fed into the function is a dictionary of the column name and the value
+#  (e.g name, fish_sauce).
+# we then join the the column name and =s% with ", " so we get "name =%s, current_stock=%s, ".
+# you can see then when we feed that into the sql it becomes
+# UPDATE supplier SET name =%s, current_stock =%s, WHERE supplier_id = %s.
+# values then feed into those %s .
+# we grab our values from our updates dictionary but have to convert it to a tuple as it is 
+# still a dictionary object.
+# all this is in aid of being able to execute a variable number of commands,
+# so updating only name and lead time from a supplier.
+
+
 def update_supplier(supplier_id, updates):
     if not updates:
         return
@@ -107,6 +157,36 @@ def update_supplier(supplier_id, updates):
     SET {columns}
     WHERE supplier_id = %s"""
     values = tuple(updates.values()) + (supplier_id,)
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(sql,values)
+    cursor.close()
+    connection.commit()
+    connection.close()
+
+# same as above but for ingredient
+
+def get_ingredient_edit(ingredient_id):
+    connection=get_connection()
+    cursor = connection.cursor(dictionary=True)
+    sql=("SELECT * FROM ingredient where ingredient_id = %s")
+    values = (ingredient_id,)
+    cursor.execute(sql,values)
+    ingredient = cursor.fetchone()
+    cursor.close()
+    connection.close()
+    return ingredient
+
+def update_ingredient(ingredient_id,updates):
+    if not updates:
+        return
+    columns =", ".join(f"{column} = %s" for column in updates)
+    sql = f"""
+    UPDATE ingredient
+    SET {columns}
+    where ingredient_id = %s
+    """
+    values = tuple(updates.values()) + (ingredient_id,)
     connection = get_connection()
     cursor = connection.cursor()
     cursor.execute(sql,values)

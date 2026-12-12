@@ -1,0 +1,25 @@
+{%extends "base.html"%}
+{%block content%}
+<h1>Add Ingredient</h1>
+<form action ="{{url_for('add_ingredient_route') }}" method="POST">
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><label for="ingredient_name">Name</label></td>
+                <td><input type ="text" id="ingredient_name" value="{{ingredient_name}}" name="ingredient_name" required></td>
+            </tr>
+            <tr>
+                <td><label for="ingredient_stock">Stock</label></td>
+                <td><input type ="number" id="ingredient_stock" name="ingredient_stock" value="{{ingredient_stock}}" required min="0" step="1"></td>
+            </tr>
+        </tbody>
+    </table>
+    <button type="submit">Submit</button>
+</form>
+{%endblock%}

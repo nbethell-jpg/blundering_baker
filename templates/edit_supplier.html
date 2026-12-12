@@ -1,6 +1,7 @@
 {%extends "base.html"%}
 {%block content%}
 <h1>Edit Supplier</h1>
+<div class="edit-supplier-table">
 <form action="{{ url_for('edit_supplier', supplier_id=supplier.supplier_id) }}" method="POST">
     <table>
         <thead>
@@ -14,79 +15,52 @@
             <tr>
                 <td><label for="supplier_name">Name</label></td>
                 <td><label for="supplier_name">{{supplier.name}}</label></td>
-                <td><input id="supplier_name" type="text" name="supplier_name" value="" required></td>
+                <td><input id="supplier_name" type="text" name="supplier_name" value="" ></td>
             </tr>
             <tr>
                 <td><label for="supplier_email">Email</label></td>
                 <td><label for="supplier_email">{{supplier.email}}</label></td>
-                <td><input id="supplier_email" type="text" name="supplier_email" value="" required></td>
+                <td><input id="supplier_email" type="email" name="supplier_email" value="" ></td>
             </tr>
             <tr>
                 <td><label for="supplier_phone">Phone Number</label></td>
-                <td><label for="supplier_phone">{{supplier.email}}</label></td>
-                <td><input id="supplier_phone" type="text" name="supplier_phone" value="" required></td>
+                <td><label for="supplier_phone">{{supplier.phone_number}}</label></td>
+                <td><input id="supplier_phone" type="text" name="supplier_phone" value="" ></td>
             </tr>              
             <tr>
                 <td><label for="supplier_lead">Order Lead Time</label></td>
-                <td><label for="supplier_lead">{{supplier.email}}</label></td>
-                <td><input id="supplier_lead" type="text" name="supplier_lead" value="" required></td>
+                <td><label for="supplier_lead">{{supplier.order_lead_time}}</label></td>
+                <td><input id="supplier_lead" type="text" name="supplier_lead" value=""  min="1" step="1"></td>
             </tr>              
             <tr>
                 <td><label for="supplier_house">House Name or Number</label></td>
-                <td><label for="supplier_house">{{supplier.email}}</label></td>
-                <td><input id="supplier_house" type="text" name="supplier_house" value="" required></td>
+                <td><label for="supplier_house">{{supplier.house_number}}</label></td>
+                <td><input id="supplier_house" type="text" name="supplier_house" value="" ></td>
             </tr>  
             <tr>
                 <td><label for="supplier_address1">Address Line 1</label></td>
-                <td><label for="supplier_address1">{{supplier.email}}</label></td>
-                <td><input id="supplier_address1" type="text" name="supplier_address1" value="" required></td>
+                <td><label for="supplier_address1">{{supplier.address_line_1}}</label></td>
+                <td><input id="supplier_address1" type="text" name="supplier_address1" value="" ></td>
             </tr>  
             <tr>
                 <td><label for="supplier_address2">Address Line 2</label></td>
-                <td><label for="supplier_address2">{{supplier.email}}</label></td>
-                <td><input id="supplier_address2" type="text" name="supplier_address2" value="" required></td>
+                <td><label for="supplier_address2">{{supplier.address_line_2}}</label></td>
+                <td><input id="supplier_address2" type="text" name="supplier_address2" value=""></td>
             </tr>  
             <tr>
                 <td><label for="supplier_county">County</label></td>
-                <td><label for="supplier_county">{{supplier.email}}</label></td>
-                <td><input id="supplier_county" type="text" name="supplier_county" value="" required></td>
+                <td><label for="supplier_county">{{supplier.county}}</label></td>
+                <td><input id="supplier_county" type="text" name="supplier_county" value="" ></td>
             </tr>  
             <tr>
                 <td><label for="supplier_post">Post Code</label></td>
-                <td><label for="supplier_post">{{supplier.email}}</label></td>
-                <td><input id="supplier_post" type="text" name="supplier_post" value="" required></td>
+                <td><label for="supplier_post">{{supplier.post_code}}</label></td>
+                <td><input id="supplier_post" type="text" name="supplier_post" value="" ></td>
             </tr>  
         </tbody>
     </table>
+    <button type="submit">Submit</button>
 </form>
+</div>
 
-<!-- <table>
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone Number</th>
-            <th>Lead Time</th>
-            <th>Number</th>
-            <th>Address Line 1</th>
-            <th>Address Line 2</th>
-            <th>County</th>
-            <th>Post Code</th>
-        </tr>
-    </thead>
-    <tbody>
-
-        <tr>
-        <td>{{supplier.name}}</td>
-        <td>{{supplier.email}}</td>
-        <td>{{supplier.phone_number}}</td>
-        <td>{{supplier.order_lead_time}} days</td>
-        <td>{{supplier.house_number}}</td>
-        <td>{{supplier.address_line_1}}</td>
-        <td>{{supplier.address_line_2}}</td>
-        <td>{{supplier.county}}</td>
-        <td>{{supplier.post_code}}</td>
-        </tr>
-    </tbody>
-</table> -->
 {%endblock%}
