@@ -98,14 +98,18 @@ def get_supplier_edit(supplier_id):
     connection.close()
     return supplier
 
-
-if __name__ == "__main__":
-    # connection = get_connection()
-
-    # if connection.is_connected():
-    #     print("Succesfully connected to MySQL!")
-    # connection.close()
-    ingredients = get_ingredients()
-
-    for ingredient in ingredients:
-        print(ingredient)
+def update_supplier(supplier_id, updates):
+    if not updates:
+        return
+    columns = ", ".join(f"{column} = %s" for column in updates)
+    sql = f"""
+    UPDATE supplier 
+    SET {columns}
+    WHERE supplier_id = %s"""
+    values = tuple(updates.values()) + (supplier_id,)
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(sql,values)
+    cursor.close()
+    connection.commit()
+    connection.close()
