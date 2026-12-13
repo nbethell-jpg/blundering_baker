@@ -1,3 +1,5 @@
+<!-- This is our "base" we add it to the top of all our html with %extends "base.html" -->
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -21,13 +23,14 @@
     <nav class ="navtop">
         <ul>
         <li><a href="{{ url_for('home') }}">Home</a></li>
-        <li><a href="{{ url_for('products') }}">Products</a></li>
-        <li><a href="{{ url_for('ingredients') }}">Ingredients</a></li>
+        <li><a href="{{ url_for('product') }}">Products</a></li>
+        <li><a href="{{ url_for('ingredient') }}">Ingredients</a></li>
         <li><a href="{{ url_for('suppliers') }}">Suppliers</a></li>
         <li><a href="{{ url_for('about') }}">About</a></li>
         <li></ul>
     </nav class>
     <main>
+        <!-- This is where we display the flash messages  -->
         {% with messages = get_flashed_messages() %}
             {% if messages %}
                 {% for message in messages %}
@@ -35,7 +38,9 @@
                 {% endfor %}
             {% endif %}
         {% endwith %}
-
+<!-- this is where the conent in the html is, we put our content inbetween %block content% and %endblock% in the other html file
+ and then when its loaded it loads teh stuff around the block here in this case a navigation bar and title. If we wanted stuff in the middle
+ we could create other locations to add stuff "content" is the name used to add we could add another bit and use a differnt name -->
         {% block content %}
         {% endblock %}
     </main>

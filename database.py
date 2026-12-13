@@ -26,14 +26,14 @@ def get_ingredients():
     connection.close()
     return ingredients
 
-def get_products():
+def get_product():
     connection = get_connection()
     cursor = connection.cursor(dictionary=True)
     cursor.execute("Select * From product")
-    products = cursor.fetchall()
+    product = cursor.fetchall()
     cursor.close()
     connection.close()
-    return products
+    return product
 
 def get_suppliers():
     connection = get_connection()
@@ -193,3 +193,22 @@ def update_ingredient(ingredient_id,updates):
     cursor.close()
     connection.commit()
     connection.close()
+
+
+# Delete Item %s can only star values we can not pass table or column names to it.
+# we have (record_id,) in paranthesis with a coma at the end so that it converts to a
+# tupple which is required for this to work.
+
+
+def delete_record(table,column,record_id):
+    sql=f"""
+    DELETE FROM {table}
+    WHERE {column} = %s"""
+    values =(record_id,)
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(sql,values)
+    cursor.close()
+    connection.commit()
+    connection.close()
+

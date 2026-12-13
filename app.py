@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from database import(get_ingredients,
-                     get_products,
+                     get_product,
                      add_product,
                      get_suppliers,
                      add_supplier,
@@ -8,7 +8,8 @@ from database import(get_ingredients,
                      update_supplier,
                      get_ingredient_edit,
                      update_ingredient,
-                     add_ingredient)
+                     add_ingredient,
+                     delete_record)
 from config import SECRET_KEY
 
 # start flask and use the secret key from the config file
@@ -41,12 +42,12 @@ def about():
         "about.html"
     )
 
-@app.route("/products")
-def products():
-    products = get_products()
+@app.route("/product")
+def product():
+    product = get_product()
     return render_template(
-        "products.html",
-        product = products
+        "product.html",
+        product = product
     )
 
 # this is where it gets interesting.
@@ -84,17 +85,17 @@ def add_product_route():
 
         add_product(product_name,product_description,product_sales)
         flash("Product added successfully")
-        return redirect(url_for("products"))
+        return redirect(url_for("product"))
             
     return render_template(
         "add_product.html"
     )
-@app.route("/ingredients")
-def ingredients():
+@app.route("/ingredient")
+def ingredient():
     ingredient_list = get_ingredients()
 
     return render_template(
-        "ingredients.html",
+        "ingredient.html",
         ingredients = ingredient_list
     )
 
@@ -136,12 +137,14 @@ def add_ingredient_route():
         add_ingredient(ingredient_name,
                        ingredient_stock)
         flash("Ingredient added succesfully")
-        return redirect(url_for("ingredients"))
+        return redirect(url_for("ingredient"))
     return render_template(
         "add_ingredient.html"
     )
 
-# Niall start here, after this explain our base.html and we are there.
+# Very similar to add but we are creating a dictionary of the column name and a new values and then
+# running our update function feeding the instance id and the dictionary to it.
+# the if statment allows us to only update certain fields not all of them
 
 @app.route("/edit_ingredient/<int:ingredient_id>",methods =["GET","POST"])
 def edit_ingredient(ingredient_id):
@@ -155,16 +158,16 @@ def edit_ingredient(ingredient_id):
             updates["current_stock"] = ingredient_stock
         update_ingredient(ingredient_id, updates)
         flash("Ingredient updated succesfully")
-        return redirect(url_for("ingredients"))   
+        return redirect(url_for("ingredient"))   
 
     ingredient=get_ingredient_edit(ingredient_id)
     return render_template("edit_ingredient.html",ingredient=ingredient)
 
-@app.route("/suppliers")
+@app.route("/supplier")
 def suppliers():
     suppliers_list = get_suppliers()
     return render_template(
-        "suppliers.html",
+        "supplier.html",
         suppliers = suppliers_list
     )
 
@@ -234,7 +237,7 @@ def add_supplier_route():
                 supplier_county, 
                 supplier_post,)
         flash("Supplier added succesfully")
-        return redirect(url_for("suppliers"))
+        return redirect(url_for("supplier"))
     return render_template(
         "add_supplier.html"
     )
@@ -272,12 +275,48 @@ def edit_supplier(supplier_id):
             updates["post_code"] = supplier_post
         update_supplier(supplier_id, updates)
         flash("Supplier updated succesfully")
-        return redirect(url_for("suppliers"))
+        return redirect(url_for("supplier"))
 
     supplier=get_supplier_edit(supplier_id)
     return render_template("edit_supplier.html",supplier=supplier)
-    
 
+#This will handle the deletion of records from any of our three tables
+#we use a drop down to select the table we are going to delete from.
+# we then redirect back here and use the ifs to determine which we have selected
+# and then feed the records back to the page to display the records.
+# we set record as empty as the page is expected a value for records and without
+# it it would return an error as we would feed it none.
+# we use args when the method is get and form when the method is post
+    
+@app.route("/delete_record", methods =["GET","POST"])
+def delete_record_route():
+    if request.method=="POST":
+        record_type = request.form.get("record_type")
+        record_id = request.form.get("record_id")
+        if record_type == "ingredient":
+            record_column = "ingredient_id"
+        elif record_type == "product":
+            record_column = "product_id"
+        else:
+            record_column = "supplier_id"
+        delete_record(record_type,record_column,record_id)
+        return redirect(url_for(record_type))
+
+    
+    record_type=request.args.get("record_type")
+    if record_type =="ingredient":
+        records = get_ingredients()
+    elif record_type =="supplier":
+        records = get_suppliers()
+    elif record_type == "product":
+        records = get_product()
+    else:
+        records = []
+    return render_template(
+        "delete_record.html",
+        records=records,
+        record_type=record_type
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

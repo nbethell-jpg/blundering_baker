@@ -1,0 +1,56 @@
+{%extends "base.html"%}
+{%block content%}
+<h1>Delete Entry</h1>
+<!-- our action here is not needed without one it submits to current html I didn't need it in the others either -->
+<form method="GET">
+    <table>
+        <thead>
+            <tr>
+                <th>Select Table to Delete From</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><select name ="record_type" onchange="this.form.submit()">
+                    <option value ="" selected disabled>Choose a record type...</option>   
+                    <option value ="product" {% if record_type == "product" %} selected {% endif %}>Product</option>
+                    <option value ="supplier" {% if record_type == "supplier" %} selected {% endif %}>Supplier</option>
+                    <option value ="ingredient" {% if record_type == "ingredient" %} selected {% endif %}>Ingredient</option></td>
+                </select>
+            </tr>
+        </tbody>
+    </select>
+</table>
+</form>
+
+<!-- the below loops through the table that has been fed to the page from selecting the above
+we use the if statements because each table as a different name for its id column
+and so we need to change the value to the appropiate name  -->
+<form method="POST">    
+    <table>
+        <thead>
+            <tr>
+                <th>Select Entry to Delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><select name = "record_id">
+                    <option value ="" selected disabled>Choose a record to delete</option>
+                {% for record in records %}
+                    {% if record_type =="product" %}
+                        <option value="{{record.product_id}}">{{record.name}}</option>
+                    {% elif record_type =="supplier" %}
+                        <option value="{{record.supplier_id}}">{{record.name}}</option>
+                    {% elif record_type =="ingredient" %}
+                        <option value ="{{record.ingredient_id}}">{{record.name}}</option>
+                    {% endif %}    
+                {% endfor %}</select></td>                
+            </tr>
+        </tbody>         
+    </table>
+    <input type="hidden" name ="record_type" value="{{record_type}}">
+    <button type="submit">Submit</button>
+</form>
+
+{%endblock%}
