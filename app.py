@@ -20,7 +20,9 @@ from database import(get_ingredients,
                      supplier_inventory,
                      not_in_supplier_inventory,
                      add_to_supplier_inventory,
-                     supplier_inventory_item)
+                     supplier_inventory_item,
+                     update_supplier_inventory,
+                     delete_supplier_inventory)
 from config import SECRET_KEY
 import mysql.connector
 
@@ -182,7 +184,6 @@ def suppliers():
         "supplier.html",
         suppliers = suppliers_list
     )
-
 
 @app.route("/add_supplier", methods=["GET","POST"])
 def add_supplier_route():
@@ -420,6 +421,16 @@ def supplier_inventory_route():
             add_to_supplier_inventory(supplier_id, ingredient_id, pack_size, cost)
             flash("Ingredient Added Succesfully")
             return redirect(url_for("supplier_inventory_route",supplier_id = supplier_id))
+        
+        if action == "delete":
+            print("we are here")
+            supplier_id =request.form.get("supplier_id")
+            ingredient_id = request.form.get("ingredient_id")
+            print(f"the supplier id is {supplier_id}")
+            print(f"the ingredient id is {ingredient_id}")
+            delete_supplier_inventory(supplier_id,ingredient_id)
+            flash("Ingredient Deleted Successfuly")
+            return redirect(url_for("supplier_inventory_route",supplier_id=supplier_id))
 
     supplier_id = request.args.get("supplier_id")
     action = request.form.get("")
@@ -441,36 +452,30 @@ def supplier_inventory_route():
         add_ingredient = add_ingredient
     )
 
-@app.route("/update_supplier_inventory/<int:supplier_id>/<int:ingredient_id>")
+@app.route("/update_supplier_inventory/<int:supplier_id>/<int:ingredient_id>", methods= ["GET","POST"])
 def update_supplier_inventory_route(supplier_id, ingredient_id):
-    inventory_item = supplier_inventory_item(supplier_id, ingredient_id)
+    if request.method=="POST":
+        pack_size= request.form.get("pack_size")
+        cost = request.form.get("cost")
+        updates ={}
+        if pack_size:
+            print(f"the pack size is {pack_size}")
+            updates["pack_size"]=int(pack_size)
+        if cost:
+            updates["cost"]=int(cost)
+        if updates:
+            update_supplier_inventory(supplier_id,ingredient_id,updates)
+            flash("Update Successful")
+        else:
+            flash("please input new detai")
 
+    inventory_item = supplier_inventory_item(supplier_id, ingredient_id)
     return render_template(
         "update_supplier_inventory.html",
         inventory_item=inventory_item
 
     )
 
-
-
-
-# @app.route("/edit_product_qty")
-# def edit_ingredient_qty_route():
-#     return render_template(
-#         "edit_product_qty.html"
-#     )
-
-# @app.route("/add_product_ingredient")
-# def add_product_ingredient_route():
-#     return render_template(
-#         "add_product_ingredient.html"
-#     )
-
-# @app.route("/delete_ingredient_product")
-# def delete_ingredient_product_route():
-#     return render_template(
-#         "delete_ingredient_product.html"
-#     )
 
 if __name__ == "__main__":
     app.run(debug=True)

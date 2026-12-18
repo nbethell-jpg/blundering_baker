@@ -30,21 +30,27 @@
             <th>Pack Size</th>
             <th>Cost</th>
             <th>Edit</th>
+            <th>Delete</th>
         </tr>
     </thead>
     <tbody>
         {% for i in inventory %}
+        <form id="edit-{{i.ingredient_id}}" action = "{{url_for('update_supplier_inventory_route', supplier_id=supplier.supplier_id, ingredient_id=i.ingredient_id)}}">
+        </form>
+        <form id="delete-{{i.ingredient_id}}" method ="POST">
+        </form>
         <tr>
-            <form id="ingredient-{{i.ingredient_id}}" action = "{{url_for('update_supplier_inventory_route', supplier_id=supplier.supplier_id, ingredient_id=i.ingredient_id)}}" supplier_id="{{supplier_id}}" ingredient_id="{{i.ingredient_id}}">
             <td>{{i.name}}</td>
             <td>{{i.pack_size}}</td>
             <td>{{i.price}}</td>
-            <td><button type = "submit" class="edit-button" form = "ingredient-{{i.ingredient_id}}">Edit</button></td>
+            <input type ="hidden" value ="{{supplier.supplier_id}}" name ="supplier_id" form = "delete-{{i.ingredient_id}}">
+            <input type ="hidden" value ="{{i.ingredient_id}}" name = "ingredient_id" form = "delete-{{i.ingredient_id}}">
+            <td><button type = "submit" class="edit-button" form = "edit-{{i.ingredient_id}}" >Edit</button></td>
+            <td><button name ="action" value="delete" type = "submit" class="edit-button" form = "delete-{{i.ingredient_id}}">Delete</button></td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
-</form>
 
 <h1>Add Ingredient</h1>
 

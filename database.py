@@ -387,7 +387,7 @@ def update_supplier_inventory(supplier_id, ingredient_id, updates):
     sql=f"""
     UPDATE supplier_inventory
     SET {columns}
-    where supplier_id = %s AND ingredient_id = %S"""
+    where supplier_id = %s AND ingredient_id = %s"""
 
     values = tuple(updates.values()) +(supplier_id, ingredient_id)
     connection = get_connection()
@@ -415,4 +415,15 @@ def supplier_inventory_item(supplier_id, ingredient_id):
     cursor.close()
     connection.close()
     return inventory
+
+def delete_supplier_inventory(supplier_id, ingredient_id):
+    sql="""DELETE FROM supplier_inventory
+        WHERE supplier_id =%s AND ingredient_id = %s"""
+    values = (supplier_id, ingredient_id)
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(sql,values)
+    connection.commit()
+    cursor.close()
+    connection.close()
 

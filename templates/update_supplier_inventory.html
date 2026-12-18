@@ -1,8 +1,8 @@
 {%extends "base.html"%}
 
 {%block content%}
-
-<form>
+<h1>Update Ingredient</h1>
+<form action = "{{url_for('update_supplier_inventory_route',supplier_id=inventory_item.supplier_id, ingredient_id=inventory_item.ingredient_id)}}" method="POST">
     <table>
         <thead>
             <tr>
@@ -20,16 +20,17 @@
             <tr>
                 <td>Pack Size</td>
                 <td>{{inventory_item.pack_size}}g</td>
-                <td><input></td>
+                <td><input name = "pack_size" type="number" min = "1" step="1"></td>
             </tr>
             <tr>
                 <td>Cost</td>
                 <td>£{{inventory_item.price}}</td>
-                <td><input></td>
+                <td><input name = "cost" type="number" min = "1" step="1"></td>
             </tr>
         </tbody>
     </table>
     <button type="Submit">Submit</button>
 </form>
+<button type ="Submit">Submit</button>
 
 {%endblock%}
