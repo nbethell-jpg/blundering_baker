@@ -22,7 +22,8 @@ from database import(get_ingredients,
                      add_to_supplier_inventory,
                      supplier_inventory_item,
                      update_supplier_inventory,
-                     delete_supplier_inventory)
+                     delete_supplier_inventory,
+                     order_list)
 from config import SECRET_KEY
 import mysql.connector
 
@@ -473,7 +474,14 @@ def update_supplier_inventory_route(supplier_id, ingredient_id):
     return render_template(
         "update_supplier_inventory.html",
         inventory_item=inventory_item
+    )
 
+@app.route("/order_list")
+def order_list_route():
+    orders= order_list()
+    return render_template(
+        "order.html",
+        orders=orders
     )
 
 

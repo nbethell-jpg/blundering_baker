@@ -427,3 +427,55 @@ def delete_supplier_inventory(supplier_id, ingredient_id):
     cursor.close()
     connection.close()
 
+def order_list():
+    sql = """WITH required_stock AS (
+    	SELECT
+    		i.ingredient_id,
+    		i.name AS ingredient_name,
+    		i.current_stock,
+    		SUM(p.daily_sales*pi.quantity*7)-i.current_stock AS required_stock
+    		From ingredient i
+    		JOIN product_ingredient pi
+    			ON pi.ingredient_id = i.ingredient_id
+    		JOIN product p
+    			ON p.product_id = pi.product_id
+    		GROUP BY i.ingredient_id
+    		HAVING i.current_stock < required_stock
+    ),
+
+    supplier_options AS(
+    	SELECT
+    		CEIL(rs.required_stock/si.pack_size) AS order_qty,
+    		CEIL(rs.required_stock/si.pack_size)*si.price AS total_cost,
+    		rs.ingredient_name AS ingredient_name,
+    		rs.ingredient_id,
+    		s.name AS supplier_name,
+    		s.supplier_id,
+    
+    
+    		ROW_NUMBER()OVER(
+    			PARTITION BY rs.ingredient_id
+    			ORDER BY ((si.pack_size*si.price)*required_stock)) as suplier_rank
+    	FROM required_stock rs
+    	JOIN supplier_inventory si
+    		ON rs.ingredient_id = si.ingredient_id
+    	JOIN supplier s
+    		ON si.supplier_id = s.supplier_id
+    )
+    Select supplier_id,
+    	supplier_name,
+    	ingredient_id,
+    	ingredient_name,
+    	so.order_qty,
+    	so.total_cost,
+    	SUM(so.total_cost) OVER(PARTITION BY supplier_id) as supplier_cost
+    
+    FROM supplier_options so;
+    """		
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+    cursor.execute(sql)
+    order = cursor.fetchall()
+    cursor.close()
+    connection.close()
+    return order

@@ -1,0 +1,35 @@
+{%extends "base.html"%}
+
+{%block content%}
+<h1>Order List<h1>
+    <p> Below is a list of ingredients required to meet the needs of 1 weeks sales</p></br>
+    <p> It accounts for current inventory and lists where to get the ingredients at the cheapest price </p>
+{%for supplier, order in orders | groupby('supplier_name')%}
+<h2>{{supplier}}</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Ingredient</th>
+            <th>Order Quantity</th>
+            <th>Cost</th>
+        </tr>
+    </thead>
+    {% for o in order%}
+    <tbody>
+        <tr>
+            <td>{{o.ingredient_name}}</td>
+            <td>{{o.order_qty}}</td>
+            <td>£{{o.total_cost}}</td>
+        <tr>
+    </tbody>
+    {%endfor%}
+</table>
+<div class="total-cost">
+    <h3>Supplier Order Cost: £{{order | sum(attribute='total_cost')}}</h3>
+</div>
+
+{%endfor%}
+<div class="total-cost">
+    <h3>Total Order Cost: £{{orders | sum(attribute='total_cost')}}</h3>
+</div>
+{%endblock%}

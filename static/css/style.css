@@ -175,3 +175,14 @@ button{
 .link a:hover {
     background-color: #1c5b69;
 }
+
+.total-cost {
+    margin-top: 20px;
+    margin-left: auto;
+    padding: 15px;
+    background-color: #EEF2F7;
+    border: 2px solid #123C45;
+    border-radius: 8px;
+    width: fit-content;
+    text-align: left;
+}
