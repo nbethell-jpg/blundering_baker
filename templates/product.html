@@ -5,28 +5,24 @@
         <ul>
         <li><a href="{{ url_for('add_product_route') }}">Add Product</a></li>
         <li><a href="{{url_for('delete_record_route')}}">Delete Product</a></li>
-        <!-- <li><a href="{{url_for('add_product_route')}}">Update Product</a></li> -->
+        <li><a href="{{url_for('manage_product_route')}}">Manage Product</a></li>
         </ul>
     </nav>
 <div class ="products-table">
 <table>
     <thead>
         <tr>
-            <th>ID</th>
             <th>Product</th>
             <th>Description</th>
             <th>Daily Sales</th>
-            <!-- <th>Edit</th> -->
         </tr>
     </thead>
     <tbody>
         {% for p in product%}
         <tr>
-            <td>{{p.product_id}}</td>
             <td>{{p.name}}</td>
             <td>{{p.description}}</td>
             <td>{{p.daily_sales}}</td>
-            {#<!-- <td><a href="{{url_for('edit_product',product_id=p.product_id)}}" class="edit-button">Edit</a></td> -->#}
         </tr>
         {%endfor%}
     </tbody>

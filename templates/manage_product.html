@@ -1,0 +1,111 @@
+{%extends "base.html"%}
+
+{%block content%}
+<h1>Select Product</h1>
+<form method="GET">
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><select name = "product_id" onchange="this.form.submit()">
+                    <option value = "" selected disabled>Choose a Product to Manage</option>
+                    {% for p in products %}
+                        <option value="{{p.product_id}}" {% if product.product_id == p.product_id %} selected {% endif %} >{{p.name}}</option>
+                    {% endfor %}
+                </select></td>
+            </tr>
+        </tbody>
+    </table>
+</form>
+{% if product %}
+<h1>Edit Product</h1>
+<form method="POST">
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>Current Value</th>
+                <th>New Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><label for ="product_name">Name</label></td>
+                <td><label for ="prdouct_name">{{product.name}}</label></td>
+                <td><input id ="product_name" type="text" name = "prdouct_name"></td>
+            </tr>
+            <tr>
+                <td><label for = "product_description">Description</label></td>
+                <td><label for = "product_description">{{product.description}}</label></td>
+                <td><textarea class = "input_five" id="product_description" name = "product_description"></textarea></td>
+            </tr>
+            <tr>
+                <td><label for = "product_sales">Daily Sales</label></td>
+                <td><label for ="product_sales">{{product.daily_sales}}</label></td>
+                <td><input id="product_sales" type = "number" min="1" step="1" name = "product_sales" value = ""></td>
+            </tr>
+        </tbody>
+    </table>
+    <input type="hidden" name ="product_id" value={{product.product_id}}>
+    <button type="submit" name="action" value ="edit_product">Submit</button>
+</form>
+<h1>Manage Ingedients</h1>
+
+
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Quantity</th>
+            <th>New Quantity</th>
+            <th>Submit Change</th>
+            <th>Delete</th>
+
+        </tr>
+    </thead>
+    <tbody>
+        {%for i in ingredients%}
+        <tr>
+            <td>
+                <form id="ingredient-{{ i.ingredient_id }}" method="POST">
+                    <input type ="hidden" name="ingredient_id" value ="{{i.ingredient_id}}">
+                    <input  type = "hidden" name="product_id" value="{{product.product_id}}">
+                </form>{{i.name}}</td>
+                <td>{{i.quantity}}g</td>
+                <td><input type="number" name="new_quantity" form="ingredient-{{ i.ingredient_id}}" min="1" step="1" required></td>
+            <td><button type = "Submit" name = "action" value="edit_quantity" class="edit-button" form="ingredient-{{ i.ingredient_id }}">Submit</button></td>
+            <td><button type = "Submit" name = "action" value="delete_ingredient" class="edit-button" form="ingredient-{{ i.ingredient_id }}" formnovalidate>Delete</button></th>
+        </tr>
+        {%endfor%}
+    </tbody>
+</table>
+<h1>Add Ingredient</h1>
+<form method="POST">
+    <table>
+        <thead>
+            <tr>
+                <th>Ingredient</th>
+                <th>Quantity</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><select  name = "ingredient_id" required>
+                    <option value="" selected disabled>Select an ingredient to add</option>
+                    {% for ingredient in all_ingredients %}
+                    <option value="{{ingredient.ingredient_id}}">{{ingredient.name}}</option>
+                    {% endfor %}
+                </select></td>
+                <td><input name = "quantity" required type="number" min="1" step="1"></td>
+            </tr>
+        </tbody>
+    </table>
+    <input type="hidden" name = "product_id" value="{{product_id}}">
+    <button type="Submit" name ="action" value ="add_ingredient">Submit</button>
+</form>
+{% endif %}
+{%endblock%}

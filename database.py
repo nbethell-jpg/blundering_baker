@@ -10,7 +10,7 @@ def get_connection():
     return connection
 
 # The below functions get the info from our tables.
-# connection is calling our get_connection funtion above to connect to the databse.
+# connection is calling our get_connection funtion above to connect to the database.
 # cursor allows python to execute sql to the database with (dictionary=TRUE) telling
 # cursor to return the values as a dictionary rather than a tuple and cursor.execute
 # tells it to execute the following sql.
@@ -177,6 +177,7 @@ def get_ingredient_edit(ingredient_id):
     connection.close()
     return ingredient
 
+
 def update_ingredient(ingredient_id,updates):
     if not updates:
         return
@@ -194,11 +195,44 @@ def update_ingredient(ingredient_id,updates):
     connection.commit()
     connection.close()
 
+def get_product_edit(product_id):
+    connection=get_connection()
+    cursor = connection.cursor(dictionary=True)
+    sql=("SELECT * FROM product WHERE product_id = %s")
+    values = (product_id,)
+    cursor.execute(sql,values)
+    product = cursor.fetchone()
+    cursor.close()
+    connection.close()
+    return product
+
+
+def update_product(product_id, updates):
+    if not updates:
+        return
+    columns =", ".join(f"{column} = %s" for column in updates)
+    sql = f"""
+    UPDATE product
+    set {columns}
+    where product_id = %s
+    """
+    values = tuple(updates.values()) + (product_id,)
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(sql,values)
+    cursor.close()
+    connection.commit()
+    connection.close()
 
 # Delete Item %s can only star values we can not pass table or column names to it.
 # we have (record_id,) in paranthesis with a coma at the end so that it converts to a
 # tupple which is required for this to work.
-
+# an exention of our integrity check in ap.py we try to execute the sql and comit it,
+# if it failes we rollback the commit and then close the connections, the function in
+# app.py deals with displaying the error to the user.
+# raise is a python function, it re-raised the error and pushes it down the stack
+# looking for another except block to handle it which it finds in the function that called
+# this one.
 
 def delete_record(table,column,record_id):
     sql=f"""
@@ -207,8 +241,178 @@ def delete_record(table,column,record_id):
     values =(record_id,)
     connection = get_connection()
     cursor = connection.cursor()
+    try:
+        cursor.execute(sql,values)
+        connection.commit()
+    except mysql.connector.IntegrityError:
+        connection.rollback()
+        raise
+    cursor.close()
+    connection.close()
+
+def get_product_ingredient_edit(product_id):
+    sql =f"""SELECT p.product_id, i.ingredient_id, i.name, pi.quantity FROM product p
+    INNER JOIN product_ingredient pi
+    ON p.product_id = pi.product_id
+    INNER JOIN ingredient i
+    on pi.ingredient_id = i.ingredient_id
+    WHere p.product_id = %s"""
+    values = (product_id,)
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+    cursor.execute(sql,values)
+    ingredients = cursor.fetchall()
+    # connection.commit()
+    cursor.close()
+    connection.close()
+    return ingredients
+
+
+
+def add_ingredient_product_list(product_id):
+    sql="""
+    Select i.ingredient_id, i.name
+    FROM ingredient i
+    WHERE NOT EXISTS (
+    SELECT 1
+    FROM product_ingredient pi
+    WHERE pi.ingredient_id = i.ingredient_id
+    AND pi.product_id = %s)"""
+    values = (product_id,)
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+    cursor.execute(sql,values)
+    all_ingredients = cursor.fetchall()
+    cursor.close()
+    connection.close()
+    return all_ingredients
+
+
+def add_ingredient_to_product(
+        ingredient_id,
+        product_id, 
+        quantity):
+    sql = """
+    INSERT INTO product_ingredient
+    (ingredient_id, product_id, quantity)
+    VALUES(%s, %s, %s)"""
+    values =(ingredient_id, product_id, quantity)
+    connection = get_connection()
+    cursor = connection.cursor()
     cursor.execute(sql,values)
     cursor.close()
     connection.commit()
     connection.close()
+
+def delete_ingredient_from_pi(product_id,ingredient_id):
+    sql ="""
+    DELETE FROM product_ingredient
+    WHERE product_id = %s
+    AND ingredient_id = %s
+    """
+    values = (product_id,ingredient_id)
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(sql,values)
+    cursor.close()
+    connection.commit()
+    connection.close()
+
+def update_ingredient_qty(product_id,ingredient_id,quantity):
+    sql = """
+    UPDATE product_ingredient
+    SET quantity = %s
+    WHERE product_id = %s AND ingredient_id = %s"""
+    values = (quantity, product_id, ingredient_id)
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(sql,values)
+    cursor.close()
+    connection.commit()
+    connection.close()
+
+def supplier_inventory(supplier_id):
+    sql ="""SELECT s.supplier_id, 
+    i.ingredient_id, i.name, 
+    si.pack_size, si.price FROM supplier s 
+    INNER JOIN supplier_inventory si
+    ON s.supplier_id  = si.supplier_id
+    INNER JOIN ingredient i
+    ON si.ingredient_id = i.ingredient_id
+    WHERE s.supplier_id =%s
+    """
+    values = (supplier_id,)
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+    cursor.execute(sql,values)
+    inventory=cursor.fetchall()
+    cursor.close()
+    connection.close()
+    return inventory
+
+def not_in_supplier_inventory(supplier_id):
+    sql="""SELECT i.ingredient_id, i.name
+    FROM ingredient i
+    WHERE NOT EXISTS(
+    SELECT 1
+    FROM supplier_inventory si
+    WHERE si.ingredient_id = i.ingredient_id
+    AND si.supplier_id =%s);
+    """
+    values=(supplier_id,)
+    connection=get_connection()
+    cursor=connection.cursor(dictionary=True)
+    cursor.execute(sql,values)
+    add_inventory = cursor.fetchall()
+    cursor.close()
+    connection.close()
+    return add_inventory
+
+def add_to_supplier_inventory(supplier_id, ingredient_id, pack_size, cost):
+    sql ="""INSERT INTO supplier_inventory
+    VALUES (%s, %s, %s, %s)
+    """
+    values =(supplier_id, ingredient_id, pack_size, cost)
+    connection=get_connection()
+    cursor=connection.cursor()
+    cursor.execute(sql,values)
+    connection.commit()
+    cursor.close()
+    connection.close()
+
+def update_supplier_inventory(supplier_id, ingredient_id, updates):
+    if not updates:
+        return
+    columns =", ".join(f"{column} =%s" for column in updates)
+    sql=f"""
+    UPDATE supplier_inventory
+    SET {columns}
+    where supplier_id = %s AND ingredient_id = %S"""
+
+    values = tuple(updates.values()) +(supplier_id, ingredient_id)
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(sql,values)
+    cursor.close()
+    connection.commit()
+    connection.close()
+
+def supplier_inventory_item(supplier_id, ingredient_id):
+    sql ="""SELECT s.supplier_id, 
+    i.ingredient_id, i.name, 
+    si.pack_size, si.price FROM supplier s 
+    INNER JOIN supplier_inventory si
+    ON s.supplier_id  = si.supplier_id
+    INNER JOIN ingredient i
+    ON si.ingredient_id = i.ingredient_id
+    WHERE s.supplier_id =%s AND i.ingredient_id = %s
+    """
+    values = (supplier_id,ingredient_id)
+    connection = get_connection()
+    cursor = connection.cursor(dictionary=True)
+    cursor.execute(sql,values)
+    inventory=cursor.fetchone()
+    cursor.close()
+    connection.close()
+    return inventory
 

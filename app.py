@@ -9,8 +9,20 @@ from database import(get_ingredients,
                      get_ingredient_edit,
                      update_ingredient,
                      add_ingredient,
-                     delete_record)
+                     delete_record,
+                     get_product_edit,
+                     get_product_ingredient_edit,
+                     update_product,
+                     add_ingredient_product_list,
+                     add_ingredient_to_product,
+                     delete_ingredient_from_pi,
+                     update_ingredient_qty,
+                     supplier_inventory,
+                     not_in_supplier_inventory,
+                     add_to_supplier_inventory,
+                     supplier_inventory_item)
 from config import SECRET_KEY
+import mysql.connector
 
 # start flask and use the secret key from the config file
 app = Flask(__name__)
@@ -274,8 +286,8 @@ def edit_supplier(supplier_id):
         if supplier_post:
             updates["post_code"] = supplier_post
         update_supplier(supplier_id, updates)
-        flash("Supplier updated succesfully")
-        return redirect(url_for("supplier"))
+        flash("Supplier updated successfully")
+        return redirect(url_for("suppliers"))
 
     supplier=get_supplier_edit(supplier_id)
     return render_template("edit_supplier.html",supplier=supplier)
@@ -286,7 +298,13 @@ def edit_supplier(supplier_id):
 # and then feed the records back to the page to display the records.
 # we set record as empty as the page is expected a value for records and without
 # it it would return an error as we would feed it none.
-# we use args when the method is get and form when the method is post
+# we use args when the method is get and form when the method is post.
+# so because the ingredient has "on delete restrict" we must catch and
+# display that error to the user and return them to the main page.
+# we use try to do this with except Integrity error which is the error for
+# foreign key failures, flash the error and return the user back to the page.
+# passing our record_type back to the page so that the record_type remains selected
+# with the data already populated.
     
 @app.route("/delete_record", methods =["GET","POST"])
 def delete_record_route():
@@ -299,8 +317,13 @@ def delete_record_route():
             record_column = "product_id"
         else:
             record_column = "supplier_id"
-        delete_record(record_type,record_column,record_id)
-        return redirect(url_for(record_type))
+        try:    
+            delete_record(record_type,record_column,record_id)
+            flash("Record Deleted")
+            return redirect(url_for(record_type))
+        except mysql.connector.IntegrityError:
+            flash("This record cannont be delete, it is currently in use")
+            return redirect(url_for("delete_record_route",record_type = record_type))
 
     
     record_type=request.args.get("record_type")
@@ -317,6 +340,137 @@ def delete_record_route():
         records=records,
         record_type=record_type
     )
+
+@app.route("/manage_product", methods = ["GET","POST"])
+def manage_product_route():
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "edit_product":
+            product_name = request.form.get("product_name","").strip()
+            product_description = request.form.get("product_description","").strip()
+            product_sales = (request.form.get("product_sales",""))
+            product_id = request.form.get("product_id")
+            updates = {}
+            if product_name:
+                updates["name"] = product_name
+            if product_description:
+                updates["description"] = product_description
+            if product_sales:
+                updates["daily_sales"] = int(product_sales)
+            update_product(product_id, updates)
+            flash("Product Updated Successfully")
+            return redirect(url_for("product"))
+   
+        if action == "add_ingredient":
+            product_id = request.form.get("product_id")
+            ingredient_id = request.form.get("ingredient_id")
+            quantity = request.form.get("quantity")
+            add_ingredient_to_product(ingredient_id,product_id,quantity)
+            flash("Ingredient Added Successfully")
+            return redirect(url_for ("manage_product_route", product_id = product_id))
+
+        if action == "delete_ingredient":
+            product_id=request.form.get("product_id")
+            ingredient_id=request.form.get("ingredient_id")
+            delete_ingredient_from_pi(product_id,ingredient_id)
+            flash("Ingredient Successfully Deleted")
+            return redirect(url_for ("manage_product_route", product_id = product_id))
+
+        if action == "edit_quantity":
+            product_id = request.form.get("product_id")
+            ingredient_id=request.form.get("ingredient_id")
+            quantity = request.form.get("new_quantity")
+
+
+            update_ingredient_qty(product_id, ingredient_id, quantity)
+            flash("Ingredient Updated Successful")
+            return redirect(url_for ("manage_product_route", product_id = product_id))
+
+
+                       
+    products = get_product()
+    product_id=request.args.get("product_id")
+    if product_id:
+        product=get_product_edit(product_id)
+        ingredients=get_product_ingredient_edit(product_id)
+        all_ingredients=add_ingredient_product_list(product_id)
+    else:
+        product=[]
+        ingredients=[]
+        all_ingredients=[]
+    return render_template(
+        "manage_product.html",
+        products=products,
+        product=product,
+        ingredients=ingredients,
+        all_ingredients=all_ingredients,
+        product_id=product_id,
+    )
+
+@app.route("/supplier_inventory", methods = ["GET","POST"])
+def supplier_inventory_route():
+
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "add_ingredient":
+            supplier_id = request.form.get("supplier_id")
+            ingredient_id = request.form.get("ingredient_id")
+            pack_size = request.form.get("pack_size")
+            cost = request.form.get("cost")
+            add_to_supplier_inventory(supplier_id, ingredient_id, pack_size, cost)
+            flash("Ingredient Added Succesfully")
+            return redirect(url_for("supplier_inventory_route",supplier_id = supplier_id))
+
+    supplier_id = request.args.get("supplier_id")
+    action = request.form.get("")
+    if supplier_id:
+        supplier = get_supplier_edit(supplier_id)
+        inventory = supplier_inventory(supplier_id) 
+        add_ingredient = not_in_supplier_inventory(supplier_id)
+    else:
+        supplier =[]
+        inventory = []
+        inventory = []
+        add_ingredient = []
+    suppliers = get_suppliers()
+    return render_template(
+        "supplier_inventory.html",
+        suppliers = suppliers,
+        supplier = supplier,
+        inventory = inventory,
+        add_ingredient = add_ingredient
+    )
+
+@app.route("/update_supplier_inventory/<int:supplier_id>/<int:ingredient_id>")
+def update_supplier_inventory_route(supplier_id, ingredient_id):
+    inventory_item = supplier_inventory_item(supplier_id, ingredient_id)
+
+    return render_template(
+        "update_supplier_inventory.html",
+        inventory_item=inventory_item
+
+    )
+
+
+
+
+# @app.route("/edit_product_qty")
+# def edit_ingredient_qty_route():
+#     return render_template(
+#         "edit_product_qty.html"
+#     )
+
+# @app.route("/add_product_ingredient")
+# def add_product_ingredient_route():
+#     return render_template(
+#         "add_product_ingredient.html"
+#     )
+
+# @app.route("/delete_ingredient_product")
+# def delete_ingredient_product_route():
+#     return render_template(
+#         "delete_ingredient_product.html"
+#     )
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -1,0 +1,79 @@
+{%extends "base.html"%}
+{%block content%}
+<h1>Supplier Inventory</h1>
+<form method ="GET">
+<table>
+    <thead>
+        <tr>
+            <th>Select Supplier</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                <select name ="supplier_id" onchange="this.form.submit()">
+                    <option value = "" selected disabled>Choose a Supplier</option>
+                {% for s in suppliers %}
+                <option value="{{s.supplier_id}}" {% if supplier.supplier_id == s.supplier_id %} selected {% endif %}>{{s.name}}</option>
+                {% endfor %}
+            </select></td>
+            </tr>
+    </tbody>
+</table>
+</form>
+{%if supplier %}
+<h1>Inventory</h1>
+<table>
+    <thead>
+        <tr>
+            <th>Ingredient</th>
+            <th>Pack Size</th>
+            <th>Cost</th>
+            <th>Edit</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for i in inventory %}
+        <tr>
+            <form id="ingredient-{{i.ingredient_id}}" action = "{{url_for('update_supplier_inventory_route', supplier_id=supplier.supplier_id, ingredient_id=i.ingredient_id)}}" supplier_id="{{supplier_id}}" ingredient_id="{{i.ingredient_id}}">
+            <td>{{i.name}}</td>
+            <td>{{i.pack_size}}</td>
+            <td>{{i.price}}</td>
+            <td><button type = "submit" class="edit-button" form = "ingredient-{{i.ingredient_id}}">Edit</button></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</form>
+
+<h1>Add Ingredient</h1>
+
+<form method ="POST">
+    <table>
+        <thead>
+            <tr>
+                <th>Ingredient</th>
+                <th>Pack size</th>
+                <th>Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><select name ="ingredient_id" required>
+                    <option value ="" selected disabled>Select an Ingredient to Add</option>
+                    {% for ingredient in add_ingredient %}
+                    <option value ="{{ingredient.ingredient_id}}">{{ingredient.name}}</option>
+                    {%endfor%}
+                </td>
+                <td><input name = "pack_size" required min="1" step="1"></td>
+                <td><input name = "cost" required min ="1" step="1"></td>
+                <input name = "supplier_id" value ="{{supplier.supplier_id}}" type="hidden">
+            </tr>
+        </tbody>   
+    </table>
+    <button type="submit" name ="action" value = "add_ingredient">Submit</button>
+</form>
+
+
+{%endif%}
+{%endblock%}

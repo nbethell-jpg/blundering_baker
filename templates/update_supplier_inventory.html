@@ -1,0 +1,35 @@
+{%extends "base.html"%}
+
+{%block content%}
+
+<form>
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>Current Value</th>
+                <th>New Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Name</td>
+                <td>{{inventory_item.name}}</td>
+                <td>Update Name via Ingredients Page</td>
+            </tr>
+            <tr>
+                <td>Pack Size</td>
+                <td>{{inventory_item.pack_size}}g</td>
+                <td><input></td>
+            </tr>
+            <tr>
+                <td>Cost</td>
+                <td>£{{inventory_item.price}}</td>
+                <td><input></td>
+            </tr>
+        </tbody>
+    </table>
+    <button type="Submit">Submit</button>
+</form>
+
+{%endblock%}

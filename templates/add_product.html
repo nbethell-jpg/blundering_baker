@@ -2,15 +2,28 @@
 {%block content%}
 <h1>Add Product</h1>
 <form action="{{ url_for('add_product_route') }}" method="POST">
-    <label for="product_name">Product name:</label>
-    <input class= "input_one" type="text" id ="product_name" name ="product_name" value="{{ product_name }}" required>
-
-    <label for ="product_description">Description:</label>
-    <textarea class="input_five" id ="product_description" name="product_description">{{ product_description}}</textarea>
-
-    <label for="product_sales">Daily Sales:</label>    
-    <input class="input_one" type="number" required min=1 step=1 id="product_sales" name="product_sales" value ="{{ product_sales}}" required>
-
+    <table>
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><label for="product_name">Product name:</label></td>
+                <td><input class= "input_one" type="text" id ="product_name" name ="product_name" value="{{ product_name }}" required></td>
+            </tr>
+            <tr>
+                <td><label for ="product_description">Description:</label></td>
+                <td><textarea class="input_five" id ="product_description" name="product_description">{{ product_description}}</textarea></td>
+            </tr>
+            <tr>
+                <td><label for="product_sales">Daily Sales:</label></td>
+                <td><input class="input_one" type="number" required min=1 step=1 id="product_sales" name="product_sales" value ="{{ product_sales}}" required></td>
+            </tr>          
+        </tbody>
+    </table>
     <button type="submit">Submit</button>
 </form>
 {%endblock%}
