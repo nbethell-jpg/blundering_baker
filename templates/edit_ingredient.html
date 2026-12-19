@@ -1,6 +1,7 @@
 {%extends "base.html"%}
 {%block content%}
 <h1>Edit Ingredient</h1>
+<div class ="products-table">
 <form action="{{ url_for('edit_ingredient', ingredient_id=ingredient.ingredient_id) }}" method="POST">
     <table>
         <thead>
@@ -23,6 +24,7 @@
             </tr>
         </tbody>
     </table>
+    </div>
     <button type = "submit">Submit</button>
 </form>    
 {%endblock%}

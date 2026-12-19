@@ -251,7 +251,7 @@ def add_supplier_route():
                 supplier_county, 
                 supplier_post,)
         flash("Supplier added succesfully")
-        return redirect(url_for("supplier"))
+        return redirect(url_for("suppliers"))
     return render_template(
         "add_supplier.html"
     )
@@ -318,10 +318,12 @@ def delete_record_route():
         elif record_type == "product":
             record_column = "product_id"
         else:
-            record_column = "supplier_id"
+            record_column = "supplier_id"#
         try:    
             delete_record(record_type,record_column,record_id)
             flash("Record Deleted")
+            if record_type == "supplier":
+                record_type = "suppliers"
             return redirect(url_for(record_type))
         except mysql.connector.IntegrityError:
             flash("This record cannont be delete, it is currently in use")
