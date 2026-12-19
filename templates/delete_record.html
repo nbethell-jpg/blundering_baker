@@ -3,6 +3,7 @@
 <h1>Delete Entry</h1>
 <!-- our action here is not needed without one it submits to current html I didn't need it in the others either -->
 <form method="GET">
+<div class ="products-table">    
     <table>
         <thead>
             <tr>
@@ -22,10 +23,12 @@
     </select>
 </table>
 </form>
+</div>
 
 <!-- the below loops through the table that has been fed to the page from selecting the above
 we use the if statements because each table as a different name for its id column
 and so we need to change the value to the appropiate name  -->
+<div class ="products-table">
 <form method="POST">    
     <table>
         <thead>
@@ -52,5 +55,6 @@ and so we need to change the value to the appropiate name  -->
     <input type="hidden" name ="record_type" value="{{record_type}}">
     <button type="submit">Submit</button>
 </form>
+</div>
 
 {%endblock%}

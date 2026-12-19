@@ -2,7 +2,7 @@
 
 {%block content%}
 <h1>Add Supplier</h1>
-<form action="{{ url_for('add_supplier_route') }}" method="POST">
+<div class = "add-table"><form action="{{ url_for('add_supplier_route') }}" method="POST">
     <table>
         <thead>
             <tr>
@@ -48,6 +48,7 @@
             <td><input class="input_one" type="text" id="supplier_post" name="supplier_post" value ="{{ supplier_post}}" required></td>
         </tbody>
     </table>
+</div>
     
     <button type="submit">Submit</button>
 </form>

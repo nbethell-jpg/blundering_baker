@@ -2,6 +2,7 @@
 {%block content%}
 <h1>Add Product</h1>
 <form action="{{ url_for('add_product_route') }}" method="POST">
+    <div class ="products-table">
     <table>
         <thead>
             <tr>
@@ -25,5 +26,6 @@
         </tbody>
     </table>
     <button type="submit">Submit</button>
+</div>
 </form>
 {%endblock%}

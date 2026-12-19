@@ -2,6 +2,8 @@
 
 {%block content%}
 <h1>Select Product</h1>
+
+<div class ="manage-table">
 <form method="GET">
     <table>
         <thead>
@@ -29,24 +31,24 @@
             <tr>
                 <th>Field</th>
                 <th>Current Value</th>
-                <th>New Value</th>
+                <th class="wide-column">New Value</th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td><label for ="product_name">Name</label></td>
                 <td><label for ="prdouct_name">{{product.name}}</label></td>
-                <td><input id ="product_name" type="text" name = "prdouct_name"></td>
+                <td class="wide-column"><input id ="product_name" type="text" name = "prdouct_name"></td>
             </tr>
             <tr>
                 <td><label for = "product_description">Description</label></td>
                 <td><label for = "product_description">{{product.description}}</label></td>
-                <td><textarea class = "input_five" id="product_description" name = "product_description"></textarea></td>
+                <td class="wide-column"><textarea class = "input_five" id="product_description" name = "product_description"></textarea></td>
             </tr>
             <tr>
                 <td><label for = "product_sales">Daily Sales</label></td>
                 <td><label for ="product_sales">{{product.daily_sales}}</label></td>
-                <td><input id="product_sales" type = "number" min="1" step="1" name = "product_sales" value = ""></td>
+                <td class="wide-column"><input id="product_sales" type = "number" min="1" step="1" name = "product_sales" value = ""></td>
             </tr>
         </tbody>
     </table>
@@ -54,7 +56,6 @@
     <button type="submit" name="action" value ="edit_product">Submit</button>
 </form>
 <h1>Manage Ingedients</h1>
-
 
 <table>
     <thead>
@@ -107,5 +108,6 @@
     <input type="hidden" name = "product_id" value="{{product_id}}">
     <button type="Submit" name ="action" value ="add_ingredient">Submit</button>
 </form>
+</div>
 {% endif %}
-{%endblock%}
+{%endblock%}S

@@ -1,11 +1,12 @@
 {%extends "base.html"%}
 
 {%block content%}
-<h1>Order List<h1>
-    <p> Below is a list of ingredients required to meet the needs of 1 weeks sales</p></br>
-    <p> It accounts for current inventory and lists where to get the ingredients at the cheapest price </p>
+<h1 class = "order-header">Order List</h1>
+    <h2> Below is a list of ingredients required to meet the needs of 1 weeks sales</h2>
+    <h2> It accounts for current inventory and lists where to get the ingredients at the cheapest price </h2>
 {%for supplier, order in orders | groupby('supplier_name')%}
 <h2>{{supplier}}</h2>
+<div class ="products-table">
 <table>
     <thead>
         <tr>
@@ -31,5 +32,6 @@
 {%endfor%}
 <div class="total-cost">
     <h3>Total Order Cost: £{{orders | sum(attribute='total_cost')}}</h3>
+</div>
 </div>
 {%endblock%}

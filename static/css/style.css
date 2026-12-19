@@ -20,6 +20,7 @@ h2 {
     align-items: center;
     display:flex;
     justify-content: center;
+    margin-top: 2px;
     /* margin-bottom: 0px; */
 }
 main {
@@ -55,8 +56,13 @@ main {
     float:left;
 }
 
+option{
+    font-size:16px;
+}
 
-
+select{
+    font-size:16px;
+}
 
 /* Tables */
 table {
@@ -66,7 +72,7 @@ table {
     background-color: white;
 }
 .products-table{
-    max-width: 800px;
+    max-width: 600px;
     overflow-x:auto;
     margin:0 auto;
 }
@@ -74,8 +80,16 @@ table {
     max-width: 300px;
     overflow-x:auto;
     margin:0 auto;
-
 }
+.manage-table{
+    max-width: 800px;
+    overflow-x:auto;
+    margin:0 auto;
+}
+.wide-column{
+    width:400px;
+}
+
 .supplier-table{
     width:100%;
     overflow-x:auto;
@@ -177,12 +191,33 @@ button{
 }
 
 .total-cost {
-    margin-top: 20px;
+    margin-top: 5px;
     margin-left: auto;
-    padding: 15px;
-    background-color: #EEF2F7;
+    padding: 5px;
+    background-color: white;
     border: 2px solid #123C45;
     border-radius: 8px;
     width: fit-content;
     text-align: left;
+}
+.total-cost h3{
+    margin-top: 5px;
+    margin-bottom: 5px;
+    padding:5px;
+    list-height: 5px;
+}
+.order-header{
+    margin-bottom:2px;
+    padding:2px;
+    gap: 5px;
+}
+
+.add-table td:first-child,
+.add-table td:first-child{
+    width:100px;
+
+}
+.add-table{
+    width:800px;
+    margin:0 auto;
 }
